@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clipboard Sync Web</title>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* RECEIVING AREA */
+    #receive {
+      flex: 1;
+      padding: 16px;
+      background: #f2f2f2;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 16px;
+    }
+
+    /* SENDING AREA */
+    #sendArea {
+      padding: 12px;
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid #ccc;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      font-size: 16px;
+      padding: 8px;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- RECEIVING -->
+  <div id="receive">Waiting for data...</div>
+
+  <!-- SENDING -->
+  <div id="sendArea">
+    <textarea id="sendText" rows="2" placeholder="Type here to send"></textarea>
+    <button id="sendBtn">Send</button>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    onSnapshot,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  // 🔹 YOUR FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "AIzaSyAVGlesAPxJv6dJZkUPCVBOlsP3vt3_xws",
+    authDomain: "cross-device-clipboard-system.firebaseapp.com",
+    projectId: "cross-device-clipboard-system",
+    storageBucket: "cross-device-clipboard-system.firebasestorage.app",
+    messagingSenderId: "270556226556",
+    appId: "1:270556226556:web:7b0b65025f9e70de6f4879"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // 🔥 SAME PATH AS FLUTTER
+  const ref = doc(db, "clipboard", "latest");
+
+  const receiveDiv = document.getElementById("receive");
+  const sendText = document.getElementById("sendText");
+  const sendBtn = document.getElementById("sendBtn");
+
+  // 🔥 REAL-TIME RECEIVE (UNCHANGED LOGIC)
+  onSnapshot(ref, (snap) => {
+    if (snap.exists()) {
+      receiveDiv.textContent = snap.data().text || "";
+    }
+  });
+
+  // 🔥 SEND (UNCHANGED LOGIC)
+  sendBtn.onclick = async () => {
+    await setDoc(ref, {
+      text: sendText.value,
+      timestamp: serverTimestamp()
+    });
+  };
+</script>
+
+</body>
+</html>
